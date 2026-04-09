@@ -111,8 +111,9 @@ class HipBlasLtContext {
     if (it != cache_.end()) return &it->second;
 
     Cached e;
-    // hipBLASLt always uses COMPUTE_32F — COMPUTE_16F returns zeros on gfx1151.
-    // The COMPUTE_16F speedup is only used in the hipBLAS fallback for small K.
+    // COMPUTE_32F is required for deep NN inference on gfx1151.
+    // COMPUTE_16F + HIP_R_32F is per-GEMM correct but errors compound
+    // across 30+ sequential layers, producing garbage output.
     auto st = hipblasLtMatmulDescCreate(&e.desc, HIPBLAS_COMPUTE_32F, HIP_R_32F);
     if (st != HIPBLAS_STATUS_SUCCESS) return nullptr;
     hipblasLtMatmulDescSetAttribute(e.desc, HIPBLASLT_MATMUL_DESC_TRANSA, &tA, sizeof(tA));
