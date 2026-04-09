@@ -582,6 +582,113 @@ if get_option('build_backends')
     has_backends = true
   endif
 
+  ## ~~~~~
+  ## HIP (AMD ROCm)
+  ## ~~~~~
+  if get_option('hip')
+    hip_libdirs = get_option('hip_libdirs')
+    hipcc_paths = ['/opt/rocm/bin/hipcc']
+    hipcc = find_program(hipcc_paths, required: false)
+    hip_blas = cc.find_library('hipblas', dirs: hip_libdirs, required: false)
+    hip_blaslt = cc.find_library('hipblaslt', dirs: hip_libdirs, required: false)
+    hip_rt = cc.find_library('amdhip64', dirs: hip_libdirs, required: false)
+
+    if hipcc.found() and hip_blas.found() and hip_rt.found()
+      message('Building HIP backend')
+
+      hip_args = []
+      foreach d : get_option('hip_include')
+        if run_command('scripts/checkdir.py', d, check : false).returncode() == 0
+          includes += include_directories(d, is_system: true)
+          hip_args += '-I' + d
+        endif
+      endforeach
+
+      # HIP host code needs these defines when compiled with regular compiler
+      add_project_arguments('-D__HIP_PLATFORM_AMD__', language : 'cpp')
+
+      deps += [hip_blas, hip_rt]
+      if hip_blaslt.found() and cc.has_header('hipblaslt/hipblaslt.h', args: hip_args)
+        deps += hip_blaslt
+        add_project_arguments('-DUSE_HIPBLASLT', language : 'cpp')
+        message('hipBLASLt found - using optimized GEMM kernels')
+      endif
+      hip_files = [
+        'src/neural/backends/hip/layers.cc',
+        'src/neural/backends/hip/network_hip.cc',
+      ]
+      includes += include_directories('src/neural/backends/hip/')
+      files += hip_files
+
+      # Detect AMD GPU architecture
+      amd_gfx = get_option('amd_gfx')
+      hipcc_arch_args = []
+      if amd_gfx != ''
+        hipcc_arch_args = ['--offload-arch=' + amd_gfx]
+      else
+        agent_enum = find_program('rocm_agent_enumerator', '/opt/rocm/bin/rocm_agent_enumerator',
+                    required: false)
+        if agent_enum.found()
+          agents = run_command(agent_enum, check : false).stdout()
+          foreach agent : agents.splitlines()
+            if agent.startswith('gfx')
+              hipcc_arch_args += ['--offload-arch=' + agent]
+              message('Detected AMD GPU: ' + agent)
+            endif
+          endforeach
+        endif
+      endif
+
+      hipcc_arguments = ['-c', '@INPUT@', '-o', '@OUTPUT@',
+                         '-I', meson.current_source_dir() + '/src',
+                         '-I', meson.current_source_dir() + '/src/neural/backends/hip/',
+                         '--std=c++17', '-fPIC', '-D__HIP_PLATFORM_AMD__',
+                         '-O3', '-fno-lto']
+      foreach d : get_option('hip_include')
+        hipcc_arguments += ['-I', d]
+      endforeach
+      if get_option('debug')
+        hipcc_arguments += ['-g']
+      endif
+
+      if host_machine.system() == 'windows'
+        hip_outputname = '@BASENAME@.obj'
+      else
+        hip_outputname = '@BASENAME@.o'
+      endif
+
+      files += custom_target('hip common kernels',
+        input : 'src/neural/backends/hip/common_kernels.hip',
+        output : hip_outputname,
+        depend_files: 'src/neural/backends/hip/winograd_helper.inc',
+        command : [hipcc, hipcc_arch_args, hipcc_arguments]
+      )
+
+      files += custom_target('hip fp16 kernels',
+        input : 'src/neural/backends/hip/fp16_kernels.hip',
+        output : hip_outputname,
+        depend_files: 'src/neural/backends/hip/winograd_helper.inc',
+        command : [hipcc, hipcc_arch_args, hipcc_arguments]
+      )
+
+      files += custom_target('hip fused mha',
+        input : 'src/neural/backends/hip/fused_mha.hip',
+        output : hip_outputname,
+        command : [hipcc, hipcc_arch_args, hipcc_arguments]
+      )
+
+      files += custom_target('hip wmma gemm',
+        input : 'src/neural/backends/hip/wmma_gemm.hip',
+        output : hip_outputname,
+        command : [hipcc, hipcc_arch_args, hipcc_arguments]
+      )
+
+      has_backends = true
+    else
+      warning('HIP backend requested but hipcc/hipblas/amdhip64 not found')
+    endif
+  endif
+
   ## ~~~~~~~~
   ## DirectX
   ## ~~~~~~~~
