@@ -29,10 +29,10 @@
 #include "neural/tables/activation_function.h"
 #include "utils/exception.h"
 
-// Allow building on an old architecture.
-#if __HIP_DEVICE_COMPILE__ < 530
-#define SKIP_FP16_BITS 1
-#endif
+// On CUDA, this guard disables fp16 kernels for pre-sm53 architectures.
+// On HIP/AMD, all supported GPUs have fp16, so never skip.
+// (The original check used __CUDA_ARCH__ < 530, but __HIP_DEVICE_COMPILE__
+// is not equivalent and would incorrectly disable fp16 on AMD GPUs.)
 #include "winograd_helper.inc"
 
 namespace lczero {
