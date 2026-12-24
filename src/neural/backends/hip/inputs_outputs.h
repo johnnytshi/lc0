@@ -26,7 +26,7 @@
 #include "utils/bit.h"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 inline void ToType(float& dst, float src) { dst = src; }
 inline void ToType(half& dst, float src) {
@@ -193,5 +193,5 @@ struct InputsOutputs {
   hipblasHandle_t hipblas_ = nullptr;
 };
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

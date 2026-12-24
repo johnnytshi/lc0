@@ -75,7 +75,7 @@ void wmma_nn(const half*A,const half*B,half*C,int M,int N,int K,int lda,int ldb,
     for(int e=0;e<8;e++){int r=e*2+(l/16),gm=tm+r,gn=tn+l16;if(gm<M&&gn<N)Cb[gn*ldc+gm]=__float2half(acc[e]);}
 }
 
-namespace lczero { namespace hip_backend {
+namespace lczero { namespace rocm_backend {
 
 bool wmmaGemmBatched(hipblasOperation_t transA, hipblasOperation_t transB,
     int m,int n,int k,float alpha,const half*A,int lda,long long sA,const half*B,int ldb,long long sB,

@@ -9,7 +9,7 @@
 #include <rocwmma/rocwmma.hpp>
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 using namespace rocwmma;
 
@@ -153,5 +153,5 @@ void fusedMHA(void* output, void* mha_q, void* mha_k, void* mha_v, void* skip,
   #undef CASE
 }
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

@@ -35,7 +35,7 @@
 #include "winograd_helper.inc"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 namespace {
 constexpr int kInputPlanes = 112;
 }  // namespace
@@ -1654,5 +1654,5 @@ template void genOffsetPointers<half>(half** offsets, int heads, int max_batch,
                                       int depth, int d_model, half* k, half* q,
                                       half* b1, half* v, half* b2,
                                       hipStream_t stream);
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

@@ -26,7 +26,7 @@
 */
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 __device__ __forceinline__ float mishActivate(float el) {
   auto e = __expf(el);
@@ -879,5 +879,5 @@ void OutputTransform(int N, int C, int se_K, T* output, const T* input,
   ReportHIPErrors(hipGetLastError());
 }
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

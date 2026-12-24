@@ -22,7 +22,7 @@
 #include "neural/tables/activation_function.h"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 template <typename T>
 void addVectors(T* c, T* a, T* b, int size, int asize, int bsize,
@@ -151,5 +151,5 @@ bool wmmaGemmBatched(hipblasOperation_t transA, hipblasOperation_t transB,
                      float beta, half* C, int ldc, long long strideC,
                      int batchCount, hipStream_t stream);
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

@@ -36,7 +36,7 @@
 #include "utils/trace.h"
 
 namespace lczero {
-using namespace hip_backend;
+using namespace rocm_backend;
 
 template <typename DataType>
 class HipNetwork;
@@ -979,7 +979,7 @@ class HipNetwork : public Network {
     CERR << "L2 cache capacity: " << deviceProp.l2CacheSize;
     if (std::is_same<float, DataType>::value) {
       CERR << "WARNING: you will probably get better performance from the "
-              "hip-fp16 backend.";
+              "rocm-fp16 backend.";
     }
   }
 };
@@ -1084,12 +1084,12 @@ std::unique_ptr<Network> MakeHipNetwork(const std::optional<WeightsFile>& w,
 std::unique_ptr<Network> MakeHipNetworkAuto(
     const std::optional<WeightsFile>& weights, const OptionsDict& options) {
   // All modern AMD GPUs support FP16. Always use it.
-  CERR << "Switching to [hip-fp16]...";
+  CERR << "Switching to [rocm-fp16]...";
   return MakeHipNetwork<half>(weights, options);
 }
 
-REGISTER_NETWORK("hip-auto", MakeHipNetworkAuto, 104)
-REGISTER_NETWORK("hip", MakeHipNetwork<float>, 103)
-REGISTER_NETWORK("hip-fp16", MakeHipNetwork<half>, 102)
+REGISTER_NETWORK("rocm-auto", MakeHipNetworkAuto, 104)
+REGISTER_NETWORK("rocm", MakeHipNetwork<float>, 103)
+REGISTER_NETWORK("rocm-fp16", MakeHipNetwork<half>, 102)
 
 }  // namespace lczero

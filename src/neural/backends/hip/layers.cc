@@ -95,7 +95,7 @@ void dumpTensor(T* memory, int elements, const char* message, bool only_summary 
 }
 #endif
 
-namespace hip_backend {
+namespace rocm_backend {
 
 // Wrappers for hipBLAS half-precision calls (half* <-> hipblasHalf* cast)
 static inline hipblasStatus_t hipblasHgemmWrap(
@@ -2515,5 +2515,5 @@ void HipError(hipError_t status, const char* file, const int& line) {
   }
 }
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

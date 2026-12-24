@@ -36,7 +36,7 @@
 #include "winograd_helper.inc"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 /////////////////////////////////////////////////////////////////////////////
 //          fp16-specific kernels used by certain layers                   //
@@ -619,5 +619,5 @@ template void OutputInputTransform<half, false, ACTIVATION_MISH, true, false>(
     const half* bias, const half* w1, const half* b1, const half* w2,
     const half* b2, hipStream_t stream);
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

@@ -20,7 +20,7 @@
 #include "hip_common.h"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 #ifdef USE_HIPBLASLT
 class HipBlasLtContext {
@@ -212,5 +212,5 @@ class HipBlasLtContext {
 };
 #endif
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

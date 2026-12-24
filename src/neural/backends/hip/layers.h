@@ -27,7 +27,7 @@
 #include "neural/tables/activation_function.h"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 // The Layer objects only hold memory for weights, biases, etc
 // memory for input and output tensors is provided by caller of Eval.
@@ -477,5 +477,5 @@ class ValueHead : public BaseLayer<DataType> {
   ActivationFunction act_;
 };
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero

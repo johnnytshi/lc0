@@ -24,7 +24,7 @@
 #include "utils/fp16_utils.h"
 
 namespace lczero {
-namespace hip_backend {
+namespace rocm_backend {
 
 static constexpr int kNumOutputPolicy = 1858;
 
@@ -43,5 +43,5 @@ void HipError(hipError_t status, const char* file, const int& line);
 
 inline int DivUp(int a, int b) { return (a + b - 1) / b; }
 
-}  // namespace hip_backend
+}  // namespace rocm_backend
 }  // namespace lczero
